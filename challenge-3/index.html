@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 3 - Validação Básica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .challenge-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .challenge-info h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .challenge-info p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input,
+        textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input.error,
+        textarea.error {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">← Voltar</a>
+        </div>
+
+        <h1>Challenge 3: Validação Básica</h1>
+
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Valide que todos os campos não estão vazios. Exiba mensagens de erro em tempo real e impeça o envio do formulário se houver campos inválidos.</p>
+        </div>
+
+        <form id="myForm">
+            <div class="form-group">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" placeholder="Seu nome completo">
+                <span class="error-message" id="nameError">O nome é obrigatório</span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="seu@email.com">
+                <span class="error-message" id="emailError">O email é obrigatório e deve ser válido</span>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Mensagem</label>
+                <textarea id="message" name="message" placeholder="Sua mensagem aqui..."></textarea>
+                <span class="error-message" id="messageError">A mensagem é obrigatória</span>
+            </div>
+
+            <button type="submit">Enviar</button>
+        </form>
+
+        <div class="success-message" id="successMessage">
+            <strong>✓ Formulário válido e enviado com sucesso!</strong>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('myForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const messageError = document.getElementById('messageError');
+
+        const successMessage = document.getElementById('successMessage');
+
+        // Função para validar email
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Função para validar um campo
+        function validateField(input, errorElement, validationFn) {
+            if (validationFn(input.value)) {
+                input.classList.remove('error');
+                errorElement.classList.remove('show');
+                return true;
+            } else {
+                input.classList.add('error');
+                errorElement.classList.add('show');
+                return false;
+            }
+        }
+
+        // Validação em tempo real
+        nameInput.addEventListener('blur', () => {
+            validateField(nameInput, nameError, (value) => value.trim() !== '');
+        });
+
+        emailInput.addEventListener('blur', () => {
+            validateField(emailInput, emailError, (value) => value.trim() !== '' && isValidEmail(value));
+        });
+
+        messageInput.addEventListener('blur', () => {
+            validateField(messageInput, messageError, (value) => value.trim() !== '');
+        });
+
+        // Submissão do formulário
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // Valida todos os campos
+            const isNameValid = validateField(nameInput, nameError, (value) => value.trim() !== '');
+            const isEmailValid = validateField(emailInput, emailError, (value) => value.trim() !== '' && isValidEmail(value));
+            const isMessageValid = validateField(messageInput, messageError, (value) => value.trim() !== '');
+
+            // Se tudo é válido, mostra sucesso
+            if (isNameValid && isEmailValid && isMessageValid) {
+                successMessage.classList.add('show');
+                form.reset();
+
+                // Remove os estilos de erro
+                nameInput.classList.remove('error');
+                emailInput.classList.remove('error');
+                messageInput.classList.remove('error');
+
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

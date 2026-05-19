@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20 Desafios Progressivos - JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .challenge-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .challenge-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .challenge-card h2 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .challenge-description {
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .difficulty.easy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .difficulty.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty.hard {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .difficulty.expert {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+            align-self: flex-start;
+        }
+
+        .start-btn:hover {
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 20 Desafios Progressivos</h1>
+            <p class="subtitle">Aprenda JavaScript construindo projetos reais do zero até avançado</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </header>
+
+        <div class="challenges-grid" id="challengesGrid"></div>
+    </div>
+
+    <script>
+        const challenges = [
+            {
+                number: 1,
+                title: "Formulário Simples",
+                description: "Crie um formulário com 3 campos: nome, email e mensagem.",
+                difficulty: "easy"
+            },
+            {
+                number: 2,
+                title: "Capturando Dados",
+                description: "Capture os dados do formulário ao enviar e exiba no console.",
+                difficulty: "easy"
+            },
+            {
+                number: 3,
+                title: "Validação Básica",
+                description: "Valide os campos do formulário antes de enviar (não vazio).",
+                difficulty: "easy"
+            },
+            {
+                number: 4,
+                title: "LocalStorage Básico",
+                description: "Salve os dados do formulário no localStorage.",
+                difficulty: "easy"
+            },
+            {
+                number: 5,
+                title: "Recuperar do Storage",
+                description: "Carregue e exiba dados salvos anteriormente do localStorage.",
+                difficulty: "medium"
+            },
+            {
+                number: 6,
+                title: "Lista de Tarefas",
+                description: "Crie um TODO list com adicionar e remover itens.",
+                difficulty: "medium"
+            },
+            {
+                number: 7,
+                title: "Marcar Como Concluído",
+                description: "Adicione a funcionalidade de marcar tarefas como concluídas.",
+                difficulty: "medium"
+            },
+            {
+                number: 8,
+                title: "Editar Tarefas",
+                description: "Implemente edição de tarefas existentes.",
+                difficulty: "medium"
+            },
+            {
+                number: 9,
+                title: "Filtrar Tarefas",
+                description: "Filtre tarefas por: todas, ativas, concluídas.",
+                difficulty: "medium"
+            },
+            {
+                number: 10,
+                title: "Busca em Tempo Real",
+                description: "Implemente busca que filtra tarefas conforme o usuário digita.",
+                difficulty: "hard"
+            },
+            {
+                number: 11,
+                title: "API Pública - GET",
+                description: "Faça uma requisição GET para uma API pública e exiba os dados.",
+                difficulty: "hard"
+            },
+            {
+                number: 12,
+                title: "Tratamento de Erros",
+                description: "Trate erros de rede e exiba mensagens apropriadas ao usuário.",
+                difficulty: "hard"
+            },
+            {
+                number: 13,
+                title: "Async/Await",
+                description: "Refatore requisições HTTP usando async/await.",
+                difficulty: "hard"
+            },
+            {
+                number: 14,
+                title: "Paginação",
+                description: "Implemente paginação para dados de uma API.",
+                difficulty: "hard"
+            },
+            {
+                number: 15,
+                title: "Upload de Imagem",
+                description: "Permita upload de imagem e exiba preview antes de salvar.",
+                difficulty: "expert"
+            },
+            {
+                number: 16,
+                title: "Editor de Markdown",
+                description: "Crie um editor que renderiza markdown em tempo real.",
+                difficulty: "expert"
+            },
+            {
+                number: 17,
+                title: "Autosave com Debounce",
+                description: "Implemente autosave que salva após 2s de inatividade.",
+                difficulty: "expert"
+            },
+            {
+                number: 18,
+                title: "Gráfico de Dados",
+                description: "Crie um gráfico com dados de uma API (use Chart.js ou similar).",
+                difficulty: "expert"
+            },
+            {
+                number: 19,
+                title: "Modo Escuro/Claro",
+                description: "Implemente toggle de tema com persistência.",
+                difficulty: "expert"
+            },
+            {
+                number: 20,
+                title: "App Completo",
+                description: "Integre todos os conceitos anteriores em um projeto final.",
+                difficulty: "expert"
+            }
+        ];
+
+        const grid = document.getElementById('challengesGrid');
+        const progressFill = document.getElementById('progressFill');
+
+        challenges.forEach(challenge => {
+            const card = document.createElement('a');
+            card.href = `challenge-${challenge.number}/index.html`;
+            card.className = 'challenge-card';
+
+            card.innerHTML = `
+                <div class="challenge-number">${challenge.number}</div>
+                <h2>${challenge.title}</h2>
+                <span class="difficulty ${challenge.difficulty.toLowerCase()}">${challenge.difficulty.toUpperCase()}</span>
+                <p class="challenge-description">${challenge.description}</p>
+                <button class="start-btn">Começar</button>
+            `;
+
+            grid.appendChild(card);
+        });
+
+        // Atualizar progress bar
+        progressFill.style.width = '0%';
+    </script>
+</body>
+</html>

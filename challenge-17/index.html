@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 17 - Autosave com Debounce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+        h1 { color: #667eea; margin-bottom: 10px; }
+        .breadcrumb { color: #999; font-size: 0.9em; margin-bottom: 30px; }
+        .breadcrumb a { color: #667eea; text-decoration: none; }
+        .challenge-info { background: #f0f4ff; padding: 15px; border-left: 4px solid #667eea; margin-bottom: 30px; border-radius: 4px; }
+        .challenge-info p { color: #666; font-size: 0.95em; }
+        textarea { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 1em; font-family: inherit; min-height: 200px; resize: vertical; }
+        textarea:focus { outline: none; border-color: #667eea; }
+        .status-bar { display: flex; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0; align-items: center; }
+        .status-indicator { width: 12px; height: 12px; border-radius: 50%; }
+        .status-saving { background: #ffc107; animation: pulse 1s infinite; }
+        .status-saved { background: #28a745; }
+        .status-text { font-size: 0.9em; color: #666; flex: 1; }
+        .timestamp { font-size: 0.85em; color: #999; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb"><a href="../index.html">← Voltar</a></div>
+        <h1>💾 Challenge 17: Autosave com Debounce</h1>
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Implemente autosave que salva após 2 segundos de inatividade usando debounce.</p>
+        </div>
+        <textarea id="editor" placeholder="Comece a digitar... será salvo automaticamente após 2s de inatividade."></textarea>
+        <div class="status-bar">
+            <div class="status-indicator" id="indicator"></div>
+            <span class="status-text" id="statusText">Pronto</span>
+            <span class="timestamp" id="timestamp"></span>
+        </div>
+    </div>
+    <script>
+        const editor = document.getElementById('editor');
+        const indicator = document.getElementById('indicator');
+        const statusText = document.getElementById('statusText');
+        const timestamp = document.getElementById('timestamp');
+        const STORAGE_KEY = 'autosave_content';
+        let saveTimeout;
+
+        function debounce(func, delay) {
+            return function(...args) {
+                clearTimeout(saveTimeout);
+                statusText.textContent = '⏳ Aguardando...';
+                indicator.className = 'status-indicator';
+                saveTimeout = setTimeout(() => func(...args), delay);
+            };
+        }
+
+        function saveContent() {
+            indicator.className = 'status-indicator status-saving';
+            statusText.textContent = '💾 Salvando...';
+
+            setTimeout(() => {
+                localStorage.setItem(STORAGE_KEY, editor.value);
+                indicator.className = 'status-indicator status-saved';
+                statusText.textContent = '✓ Salvo';
+                const now = new Date().toLocaleTimeString('pt-BR');
+                timestamp.textContent = `Último: ${now}`;
+            }, 300);
+        }
+
+        const debouncedSave = debounce(saveContent, 2000);
+
+        editor.addEventListener('input', debouncedSave);
+        editor.addEventListener('beforeunload', () => {
+            if (editor.value !== localStorage.getItem(STORAGE_KEY)) {
+                saveContent();
+            }
+        });
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            editor.value = saved;
+        }
+
+        indicator.className = 'status-indicator status-saved';
+        if (saved) {
+            timestamp.textContent = 'Conteúdo restaurado';
+        }
+    </script>
+</body>
+</html>

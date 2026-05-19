@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 4 - LocalStorage Básico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .challenge-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .challenge-info h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .challenge-info p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input,
+        textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.3s;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .storage-info {
+            display: none;
+            background: #e7f3ff;
+            border: 2px solid #0066cc;
+            color: #004499;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .storage-info.show {
+            display: block;
+        }
+
+        .storage-info strong {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .storage-item {
+            margin: 8px 0;
+            font-size: 0.9em;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">← Voltar</a>
+        </div>
+
+        <h1>Challenge 4: LocalStorage Básico</h1>
+
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Salve os dados do formulário no localStorage. Os dados devem persistir mesmo após fechar e reabrir a página.</p>
+        </div>
+
+        <form id="myForm">
+            <div class="form-group">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" placeholder="Seu nome completo">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="seu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Mensagem</label>
+                <textarea id="message" name="message" placeholder="Sua mensagem aqui..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit">Salvar no Storage</button>
+                <button type="button" class="btn-clear" id="clearBtn">Limpar Storage</button>
+            </div>
+        </form>
+
+        <div class="success-message" id="successMessage">
+            <strong>✓ Dados salvos no localStorage com sucesso!</strong>
+        </div>
+
+        <div class="storage-info" id="storageInfo">
+            <strong>Dados no localStorage:</strong>
+            <div id="storageContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('myForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+        const successMessage = document.getElementById('successMessage');
+        const storageInfo = document.getElementById('storageInfo');
+        const storageContent = document.getElementById('storageContent');
+        const clearBtn = document.getElementById('clearBtn');
+
+        const STORAGE_KEY = 'formData_challenge4';
+
+        // Carrega dados salvos ao iniciar
+        function loadFromStorage() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    nameInput.value = data.name || '';
+                    emailInput.value = data.email || '';
+                    messageInput.value = data.message || '';
+                    displayStorageData();
+                } catch (e) {
+                    console.error('Erro ao carregar dados:', e);
+                }
+            }
+        }
+
+        // Salva dados no localStorage
+        function saveToStorage() {
+            const formData = {
+                name: nameInput.value,
+                email: emailInput.value,
+                message: messageInput.value,
+                timestamp: new Date().toLocaleString('pt-BR')
+            };
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+
+            displayStorageData();
+        }
+
+        // Exibe dados do storage
+        function displayStorageData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    storageContent.innerHTML = `
+                        <div class="storage-item"><strong>Nome:</strong> ${data.name}</div>
+                        <div class="storage-item"><strong>Email:</strong> ${data.email}</div>
+                        <div class="storage-item"><strong>Mensagem:</strong> ${data.message}</div>
+                        <div class="storage-item"><strong>Salvo em:</strong> ${data.timestamp}</div>
+                    `;
+                    storageInfo.classList.add('show');
+                } catch (e) {
+                    console.error('Erro:', e);
+                }
+            }
+        }
+
+        // Limpa o localStorage
+        function clearStorage() {
+            localStorage.removeItem(STORAGE_KEY);
+            nameInput.value = '';
+            emailInput.value = '';
+            messageInput.value = '';
+            storageInfo.classList.remove('show');
+        }
+
+        // Event listeners
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            saveToStorage();
+        });
+
+        clearBtn.addEventListener('click', function() {
+            if (confirm('Tem certeza que quer limpar todos os dados?')) {
+                clearStorage();
+            }
+        });
+
+        // Carrega dados ao iniciar a página
+        loadFromStorage();
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 18 - Gráfico de Dados</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+        h1 { color: #667eea; margin-bottom: 10px; }
+        .breadcrumb { color: #999; font-size: 0.9em; margin-bottom: 30px; }
+        .breadcrumb a { color: #667eea; text-decoration: none; }
+        .challenge-info { background: #f0f4ff; padding: 15px; border-left: 4px solid #667eea; margin-bottom: 30px; border-radius: 4px; }
+        .challenge-info p { color: #666; font-size: 0.95em; }
+        .button-group { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .chart-container { background: #f8f9fa; padding: 15px; border-radius: 8px; position: relative; height: 300px; }
+        @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb"><a href="../index.html">← Voltar</a></div>
+        <h1>📊 Challenge 18: Gráfico de Dados</h1>
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Crie gráficos com dados de uma API usando Chart.js.</p>
+        </div>
+        <div class="button-group">
+            <button onclick="loadCharts()">Carregar Gráficos</button>
+            <button onclick="clearCharts()">Limpar</button>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <canvas id="postsByUser"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="commentAnalysis"></canvas>
+            </div>
+        </div>
+    </div>
+    <script>
+        let chart1, chart2;
+
+        window.loadCharts = async function() {
+            try {
+                const posts = await (await fetch('https://jsonplaceholder.typicode.com/posts')).json();
+                const comments = await (await fetch('https://jsonplaceholder.typicode.com/comments')).json();
+
+                const postsByUser = {};
+                posts.forEach(p => {
+                    postsByUser[p.userId] = (postsByUser[p.userId] || 0) + 1;
+                });
+
+                const ctx1 = document.getElementById('postsByUser').getContext('2d');
+                if (chart1) chart1.destroy();
+                chart1 = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(postsByUser).map(u => `Usuário ${u}`),
+                        datasets: [{
+                            label: 'Posts por Usuário',
+                            data: Object.values(postsByUser),
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                const ctx2 = document.getElementById('commentAnalysis').getContext('2d');
+                if (chart2) chart2.destroy();
+                chart2 = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Primeiro 50 posts', 'Segundo 50 posts'],
+                        datasets: [{
+                            data: [
+                                comments.filter(c => c.postId <= 50).length,
+                                comments.filter(c => c.postId > 50).length
+                            ],
+                            backgroundColor: ['#667eea', '#764ba2']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } catch (error) {
+                alert(`Erro: ${error.message}`);
+            }
+        }
+
+        window.clearCharts = function() {
+            if (chart1) chart1.destroy();
+            if (chart2) chart2.destroy();
+            document.getElementById('postsByUser').getContext('2d').clearRect(0, 0, 0, 0);
+            document.getElementById('commentAnalysis').getContext('2d').clearRect(0, 0, 0, 0);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 5 - Recuperar do Storage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .challenge-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .challenge-info h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .challenge-info p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 0.95em;
+        }
+
+        input,
+        textarea {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: opacity 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .record {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .record h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .record p {
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            flex: 1;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-load {
+            background: #28a745;
+            color: white;
+        }
+
+        .no-records {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">← Voltar</a>
+        </div>
+
+        <h1>Challenge 5: Recuperar do Storage</h1>
+
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Crie uma aplicação que permite salvar múltiplos formulários no localStorage e carregá-los posteriormente. Implemente um sistema de lista de registros.</p>
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="two-column">
+            <div class="section">
+                <h2>Novo Registro</h2>
+                <form id="myForm">
+                    <div class="form-group">
+                        <label for="name">Nome</label>
+                        <input type="text" id="name" placeholder="Seu nome completo">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="seu@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Mensagem</label>
+                        <textarea id="message" placeholder="Sua mensagem aqui..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Salvar Registro</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Registros Salvos</h2>
+                <div id="recordsList" class="no-records">Nenhum registro ainda. Crie um novo!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('myForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+        const recordsList = document.getElementById('recordsList');
+        const successMessage = document.getElementById('successMessage');
+
+        const STORAGE_KEY = 'records_challenge5';
+
+        // Carrega e exibe registros
+        function loadRecords() {
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            if (records.length === 0) {
+                recordsList.innerHTML = '<div class="no-records">Nenhum registro ainda. Crie um novo!</div>';
+                return;
+            }
+
+            recordsList.innerHTML = records.map((record, index) => `
+                <div class="record">
+                    <h4>${record.name}</h4>
+                    <p><strong>Email:</strong> ${record.email}</p>
+                    <p><strong>Mensagem:</strong> ${record.message}</p>
+                    <p><strong>Salvo em:</strong> ${record.timestamp}</p>
+                    <div class="record-actions">
+                        <button class="btn-small btn-load" onclick="loadRecord(${index})">Carregar</button>
+                        <button class="btn-small btn-delete" onclick="deleteRecord(${index})">Deletar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Salva um novo registro
+        function saveRecord(e) {
+            e.preventDefault();
+
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            const newRecord = {
+                name: nameInput.value,
+                email: emailInput.value,
+                message: messageInput.value,
+                timestamp: new Date().toLocaleString('pt-BR')
+            };
+
+            records.push(newRecord);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+            showSuccess('✓ Registro salvo com sucesso!');
+            form.reset();
+            loadRecords();
+        }
+
+        // Carrega um registro para edição
+        window.loadRecord = function(index) {
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const record = records[index];
+
+            nameInput.value = record.name;
+            emailInput.value = record.email;
+            messageInput.value = record.message;
+
+            nameInput.focus();
+            showSuccess('✓ Registro carregado! Você pode editar e salvar como novo.');
+        }
+
+        // Deleta um registro
+        window.deleteRecord = function(index) {
+            if (confirm('Tem certeza que quer deletar este registro?')) {
+                let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+                records.splice(index, 1);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                loadRecords();
+                showSuccess('✓ Registro deletado!');
+            }
+        }
+
+        // Mostra mensagem de sucesso
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event listeners
+        form.addEventListener('submit', saveRecord);
+
+        // Carrega registros ao iniciar
+        loadRecords();
+    </script>
+</body>
+</html>

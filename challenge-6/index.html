@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 6 - Lista de Tarefas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .challenge-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .challenge-info h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .challenge-info p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s;
+        }
+
+        .task-item:hover {
+            background: #efefef;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-text {
+            flex: 1;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .no-tasks {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .task-count {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">← Voltar</a>
+        </div>
+
+        <h1>📝 Challenge 6: Lista de Tarefas</h1>
+
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Crie um TODO list com funcionalidade para adicionar e remover itens. Salve no localStorage.</p>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Adicione uma nova tarefa...">
+            <button onclick="addTask()">Adicionar</button>
+        </div>
+
+        <div class="tasks-list" id="tasksList">
+            <div class="no-tasks">Nenhuma tarefa ainda. Adicione uma!</div>
+        </div>
+
+        <div class="task-count" id="taskCount"></div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const tasksList = document.getElementById('tasksList');
+        const taskCount = document.getElementById('taskCount');
+        const STORAGE_KEY = 'tasks_challenge6';
+
+        // Carrega tarefas
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<div class="no-tasks">Nenhuma tarefa ainda. Adicione uma!</div>';
+                taskCount.textContent = '';
+                return;
+            }
+
+            tasksList.innerHTML = tasks.map((task, index) => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <input
+                        type="checkbox"
+                        class="task-checkbox"
+                        ${task.completed ? 'checked' : ''}
+                        onchange="toggleTask(${index})"
+                    >
+                    <span class="task-text">${task.text}</span>
+                    <button class="btn-delete" onclick="deleteTask(${index})">Deletar</button>
+                </div>
+            `).join('');
+
+            const completed = tasks.filter(t => t.completed).length;
+            taskCount.textContent = `${completed} de ${tasks.length} tarefas completas`;
+        }
+
+        // Adiciona tarefa
+        window.addTask = function() {
+            const taskText = taskInput.value.trim();
+
+            if (!taskText) {
+                alert('Digite uma tarefa!');
+                return;
+            }
+
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            tasks.push({
+                text: taskText,
+                completed: false,
+                timestamp: new Date().toLocaleString('pt-BR')
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            taskInput.value = '';
+            taskInput.focus();
+            loadTasks();
+        }
+
+        // Deleta tarefa
+        window.deleteTask = function(index) {
+            let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            tasks.splice(index, 1);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        // Marca como concluído
+        window.toggleTask = function(index) {
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            tasks[index].completed = !tasks[index].completed;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        // Enter para adicionar
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Carrega ao iniciar
+        loadTasks();
+    </script>
+</body>
+</html>

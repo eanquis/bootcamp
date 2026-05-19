@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 10 - Busca em Tempo Real</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .challenge-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .challenge-info h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .challenge-info p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 40px 14px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            pointer-events: none;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"].add-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"].add-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            background: #e8f5e9;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .highlight {
+            background-color: #fff59d;
+            font-weight: bold;
+            padding: 0 2px;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .task-text {
+            flex: 1;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            padding: 6px 12px;
+            font-size: 0.85em;
+            flex-shrink: 0;
+        }
+
+        .no-tasks {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .search-info {
+            color: #999;
+            font-size: 0.9em;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .search-info strong {
+            color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-box span {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="../index.html">← Voltar</a>
+        </div>
+
+        <h1>🔎 Challenge 10: Busca em Tempo Real</h1>
+
+        <div class="challenge-info">
+            <h3>Objetivo</h3>
+            <p>Implemente uma busca que filtra tarefas conforme o usuário digita. Destaque o texto encontrado.</p>
+        </div>
+
+        <div class="input-group">
+            <input type="text" class="add-input" id="taskInput" placeholder="Adicione uma nova tarefa...">
+            <button onclick="addTask()">Adicionar</button>
+        </div>
+
+        <div class="search-container">
+            <input
+                type="text"
+                class="search-input"
+                id="searchInput"
+                placeholder="Busque entre as tarefas..."
+            >
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="search-info" id="searchInfo"></div>
+
+        <div class="tasks-list" id="tasksList">
+            <div class="no-tasks">Nenhuma tarefa ainda. Adicione uma!</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <strong id="totalTasks">0</strong>
+                <span>Total</span>
+            </div>
+            <div class="stat-box">
+                <strong id="visibleTasks">0</strong>
+                <span>Visível</span>
+            </div>
+            <div class="stat-box">
+                <strong id="completedTasks">0</strong>
+                <span>Concluídas</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const searchInput = document.getElementById('searchInput');
+        const tasksList = document.getElementById('tasksList');
+        const searchInfo = document.getElementById('searchInfo');
+        const STORAGE_KEY = 'tasks_challenge10';
+
+        function highlightText(text, searchTerm) {
+            if (!searchTerm) return text;
+
+            const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const searchTerm = searchInput.value.toLowerCase();
+
+            let filteredTasks = tasks;
+            if (searchTerm) {
+                filteredTasks = tasks.filter(t => t.text.toLowerCase().includes(searchTerm));
+            }
+
+            if (filteredTasks.length === 0) {
+                const message = searchTerm ? 'Nenhuma tarefa encontrada.' : 'Nenhuma tarefa ainda. Adicione uma!';
+                tasksList.innerHTML = `<div class="no-tasks">${message}</div>`;
+            } else {
+                tasksList.innerHTML = filteredTasks.map((task) => {
+                    const actualIndex = tasks.indexOf(task);
+                    const highlightedText = highlightText(task.text, searchTerm);
+                    return `
+                        <div class="task-item ${task.completed ? 'completed' : ''}">
+                            <input
+                                type="checkbox"
+                                class="task-checkbox"
+                                ${task.completed ? 'checked' : ''}
+                                onchange="toggleTask(${actualIndex})"
+                            >
+                            <span class="task-text">${highlightedText}</span>
+                            <button class="btn-delete" onclick="deleteTask(${actualIndex})">Deletar</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateStats(tasks, filteredTasks);
+            updateSearchInfo(searchTerm, filteredTasks.length, tasks.length);
+        }
+
+        function updateSearchInfo(searchTerm, found, total) {
+            if (!searchTerm) {
+                searchInfo.textContent = '';
+                return;
+            }
+
+            searchInfo.innerHTML = `Encontrado <strong>${found}</strong> de <strong>${total}</strong> tarefas`;
+        }
+
+        function updateStats(tasks, filteredTasks) {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const visible = filteredTasks.length;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('visibleTasks').textContent = visible;
+            document.getElementById('completedTasks').textContent = completed;
+        }
+
+        window.addTask = function() {
+            const taskText = taskInput.value.trim();
+
+            if (!taskText) {
+                alert('Digite uma tarefa!');
+                return;
+            }
+
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            tasks.push({
+                text: taskText,
+                completed: false,
+                timestamp: new Date().toLocaleString('pt-BR')
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            taskInput.value = '';
+            taskInput.focus();
+            loadTasks();
+        }
+
+        window.deleteTask = function(index) {
+            let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            tasks.splice(index, 1);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        window.toggleTask = function(index) {
+            const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            tasks[index].completed = !tasks[index].completed;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        searchInput.addEventListener('input', function() {
+            loadTasks();
+        });
+
+        loadTasks();
+    </script>
+</body>
+</html>
